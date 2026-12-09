@@ -601,11 +601,18 @@ class HybridNL2SQLEngine:
 
         user_prompt = f"{recent_context}Instrucción del usuario: {message}"
 
-        endpoint = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/{self.settings.gemini_model}:generateContent"
-        )
+        if self.settings.gemini_api_key.startswith("AQ."):
+            endpoint = (
+                f"https://aiplatform.googleapis.com/v1/publishers/google/models/"
+                f"{self.settings.gemini_model}:generateContent"
+            )
+        else:
+            endpoint = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/{self.settings.gemini_model}:generateContent"
+            )
+
         payload = {
-            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
             "generationConfig": {
                 "temperature": 0.1,
@@ -616,7 +623,7 @@ class HybridNL2SQLEngine:
         async with httpx.AsyncClient(timeout=20.0) as client:
             response = await client.post(
                 endpoint,
-                params={"key": self.settings.gemini_api_key},
+                headers={"x-goog-api-key": self.settings.gemini_api_key},
                 json=payload,
             )
             response.raise_for_status()
