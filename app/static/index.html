@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataChat AI — Chatbot SQL en Lenguaje Natural</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra lateral: Explorador de Base de Datos -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">DB</div>
+        <div>
+          <h1>DataChat AI</h1>
+          <p class="subtitle">Consultas y CRUD con Lenguaje Natural</p>
+        </div>
+      </div>
+
+      <div class="status-badges">
+        <span id="badge-engine" class="badge badge-info">Cargando motor...</span>
+        <span id="badge-dialect" class="badge badge-neutral">BD...</span>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <h2>Explorador de Tablas</h2>
+          <button id="btn-refresh-schema" class="btn-icon" title="Actualizar esquema">&#8635;</button>
+        </div>
+        <div id="schema-list" class="schema-list">
+          <p class="muted">Cargando esquema...</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section sidebar-footer">
+        <label class="toggle-row">
+          <input type="checkbox" id="toggle-confirm" checked />
+          <span>Confirmar antes de eliminar o actualizar masivamente</span>
+        </label>
+        <button id="btn-reset-db" class="btn-secondary full-width">
+          Restaurar BD de ejemplo
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área principal de Chat -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <div>
+          <h2>Asistente Conversacional de Base de Datos</h2>
+          <p class="muted">Consulta, inserta, actualiza o elimina datos escribiendo en español natural.</p>
+        </div>
+        <button id="btn-clear-chat" class="btn-ghost">Limpiar chat</button>
+      </header>
+
+      <!-- Sugerencias rápidas -->
+      <section class="quick-prompts">
+        <span class="quick-label">Prueba rápida:</span>
+        <button class="chip" data-prompt="Mostrar todos los productos">Ver productos</button>
+        <button class="chip" data-prompt="Productos con stock menor a 10">Stock bajo (&lt;10)</button>
+        <button class="chip" data-prompt="Total de ventas por cliente">Ventas por cliente</button>
+        <button class="chip" data-prompt="Agregar producto Tablet Pro categoría Tablets precio 450 stock 12">+ Agregar producto</button>
+        <button class="chip" data-prompt="Actualizar precio de Mouse Inalámbrico a 35">Actualizar precio</button>
+        <button class="chip" data-prompt="Marcar pedido 4 como completado">Completar pedido #4</button>
+        <button class="chip chip-warn" data-prompt="Eliminar producto Hub USB-C">Eliminar producto</button>
+        <button class="chip chip-danger" data-prompt="SQL: DROP TABLE productos">Probar guardia SQL</button>
+      </section>
+
+      <!-- Mensajes -->
+      <section id="chat-messages" class="chat-messages">
+        <div class="msg msg-bot">
+          <div class="msg-header">
+            <span class="sender">DataChat AI</span>
+            <span class="badge badge-info">Listo</span>
+          </div>
+          <p>
+            ¡Hola! Soy tu asistente SQL en lenguaje natural conectado a la base de datos de
+            <strong>Tienda Tech</strong> (<code>productos</code>, <code>clientes</code> y <code>pedidos</code>).
+            Puedes pedirme consultas analíticas o manipular registros directamente en español.
+          </p>
+        </div>
+      </section>
+
+      <!-- Formulario de entrada -->
+      <form id="chat-form" class="chat-input-bar">
+        <input
+          id="chat-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Ej: 'Mostrar productos con precio mayor a 100' o 'Agregar cliente María López ciudad Tacna'"
+          required
+        />
+        <button id="btn-send" type="submit" class="btn-primary">Enviar</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

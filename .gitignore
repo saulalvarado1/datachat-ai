@@ -1,0 +1,25 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Base de datos local y secretos
+.env
+data/*.db
+data/*.db-journal
+*.sqlite3
+
+# Editores / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

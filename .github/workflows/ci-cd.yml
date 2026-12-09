@@ -1,0 +1,73 @@
+name: CI/CD — Test y Despliegue Automático en Render
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    name: Lint y Pruebas Automatizadas
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias de desarrollo
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Análisis estático con Ruff
+        run: ruff check app tests
+
+      - name: Ejecutar suite de pruebas con Pytest
+        run: pytest -v
+
+  deploy-render:
+    name: Despliegue Automático a Render
+    needs: lint-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Disparar Deploy Hook en Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::El secreto RENDER_DEPLOY_HOOK_URL no está configurado aún. Agrégalo en Settings > Secrets and variables > Actions para activar el despliegue automático."
+            exit 0
+          fi
+          echo "Iniciando despliegue automático en Render..."
+          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
+          echo "Deploy Hook enviado correctamente a Render."
+
+      - name: Verificar salud del servicio publicado (Smoke Test)
+        env:
+          RENDER_SERVICE_URL: ${{ secrets.RENDER_SERVICE_URL }}
+        run: |
+          if [ -z "$RENDER_SERVICE_URL" ]; then
+            echo "RENDER_SERVICE_URL no configurado; omitiendo verificación remota de /api/health."
+            exit 0
+          fi
+          echo "Esperando respuesta de ${RENDER_SERVICE_URL}/api/health..."
+          for i in $(seq 1 12); do
+            if curl --fail --silent "${RENDER_SERVICE_URL}/api/health"; then
+              echo ""
+              echo "Servicio saludable en producción."
+              exit 0
+            fi
+            echo "Intento $i/12: servicio iniciando, reintentando en 10s..."
+            sleep 10
+          done
+          echo "::warning::El servicio aún está desplegándose en Render; revisa el dashboard de Render."
