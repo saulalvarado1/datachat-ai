@@ -2,6 +2,10 @@
 
 Aplicación web full-stack construida con **Python (FastAPI)**, **SQLAlchemy (SQLite / PostgreSQL)**, **Google Gemini API** (con motor híbrido NL-a-SQL local en español como respaldo) y **despliegue automatizado (CI/CD)** mediante **GitHub Actions + Render**.
 
+- **Demo en vivo (Render):** https://datachat-ai-m1cc.onrender.com
+- **Healthcheck API:** https://datachat-ai-m1cc.onrender.com/api/health
+- **Repositorio público:** https://github.com/saulalvarado1/datachat-ai
+
 ## Arquitectura del Sistema
 
 ```mermaid
